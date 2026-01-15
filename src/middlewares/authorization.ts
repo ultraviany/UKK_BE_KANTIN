@@ -34,7 +34,7 @@ const verifyToken = (
 
     const decoded = jwt.verify(token, secret) as JwtPayload;
 
-    req.user = decoded; // ✅ SIMPAN PAYLOAD
+    req.user = decoded; //SIMPAN PAYLOAD
     next();
   } catch (error) {
     res.status(401).json({ message: "Unauthorized" });

@@ -174,7 +174,7 @@ export const getOrderHistoryByMonthSiswa = async (
       return;
     }
 
-    // 🔎 Ambil siswa dari user
+    // Ambil siswa dari user
     const siswa = await prisma.siswa.findUnique({
       where: { userId },
     });
@@ -266,7 +266,7 @@ export const cetakNotaByOrderId = async (
       },
     });
 
-    // 🔐 AUTHORIZATION
+    // AUTHORIZATION
     if (
       (user?.role === "SISWA" &&
         transaksi.siswaId !== user.siswa?.id) ||
@@ -319,7 +319,7 @@ export const getOrderByStatusStan = async (
       return;
     }
 
-    // 🔎 Cari stan dari user
+    //  Cari stan dari user
     const stan = await prisma.stan.findUnique({
       where: { userId },
     });
@@ -455,7 +455,7 @@ export const updateOrderStatusByStan = async (
       return;
     }
 
-    // 🔎 Ambil stan dari user login
+    //  Ambil stan dari user login
     const stan = await prisma.stan.findUnique({
       where: { userId },
     });
@@ -465,7 +465,7 @@ export const updateOrderStatusByStan = async (
       return;
     }
 
-    // 🔎 Cari transaksi & pastikan milik stan ini
+    // Cari transaksi & pastikan milik stan ini
     const transaksi = await prisma.transaksi.findUnique({
       where: { id: transaksiId },
     });
@@ -482,7 +482,7 @@ export const updateOrderStatusByStan = async (
       return;
     }
 
-    // 🔄 UPDATE STATUS
+    //  UPDATE STATUS
     const updated = await prisma.transaksi.update({
       where: { id: transaksiId },
       data: {

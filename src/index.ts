@@ -17,7 +17,7 @@ app.use('/api', menuRoute)
 app.use('/api', diskonRoute)
 app.use('/api', orderRoute)
 
-const PORT = process.env.PORT || 3000
+const PORT = process.env.PORT || 2000
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`)
 })
