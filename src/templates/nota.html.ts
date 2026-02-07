@@ -23,11 +23,26 @@ export const notaHtml = (data: {
 
       return `
       <tr>
-        <td>${item.namaMenu}</td>
-        <td>${formatRp(item.harga)}</td>
-        <td>${diskon ? diskon + "%" : "-"}</td>
-        <td>${item.qty}</td>
-        <td>${formatRp(subtotal)}</td>
+        <td class="col-menu">${item.namaMenu}</td>
+
+        <td class="col-number">
+          ${
+            diskon
+              ? `
+                <div class="harga-awal">
+                  ${formatRp(item.harga)}
+                </div>
+                <div class="harga-diskon">
+                  ${formatRp(hargaDiskon)}
+                </div>
+              `
+              : `<div>${formatRp(item.harga)}</div>`
+          }
+        </td>
+
+        <td class="col-number">${diskon ? diskon + "%" : "-"}</td>
+        <td class="col-qty">${item.qty}</td>
+        <td class="col-number">${formatRp(subtotal)}</td>
       </tr>
     `;
     })
@@ -49,13 +64,13 @@ export const notaHtml = (data: {
 <style>
   body {
     width: 58mm;
-    margin: 10px auto;
-    padding: 5px;
+    margin: 0 auto;
+    padding: 6px;
     font-family: 'Courier New', monospace;
-    font-size: 12px;
+    font-size: 11px;
     color: #000;
-    background: white;
-    line-height: 1.2;
+    background: #fff;
+    line-height: 1.3;
   }
 
   .center {
@@ -65,68 +80,64 @@ export const notaHtml = (data: {
   .stan-name {
     font-size: 14px;
     font-weight: bold;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
   }
 
   .info-row {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 3px;
-    padding-bottom: 3px;
-    border-bottom: 1px dashed #ccc;
-  }
-
-  .info-label {
-    font-weight: bold;
-    min-width: 40px;
-  }
-
-  .info-value {
-    flex: 1;
-    text-align: right;
+    padding: 2px 0;
+    font-size: 10px;
   }
 
   .separator {
+    margin: 6px 0;
     text-align: center;
-    margin: 5px 0;
     font-weight: bold;
-    border-top: 1px solid #000;
-    border-bottom: 1px solid #000;
+    border-top: 1px dashed #000;
+    border-bottom: 1px dashed #000;
     padding: 3px 0;
-    background: #f5f5f5;
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    margin: 3px 0;
-    font-size: 11px;
+    font-size: 10px;
+    margin-top: 4px;
   }
 
   thead th {
+    padding: 4px 2px;
+    border-top: 1px solid #000;
     border-bottom: 2px solid #000;
-    padding: 3px 2px;
-    text-align: left;
+    text-align: center;
     font-weight: bold;
-    white-space: nowrap;
   }
 
   tbody td {
-    padding: 3px 2px;
-    border-bottom: 1px dotted #ccc;
-    vertical-align: top;
+    padding: 4px 2px;
+    border-bottom: 1px dotted #aaa;
+    vertical-align: middle;
+  }
+
+  th, td {
+    border-right: 1px solid #ccc;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: none;
   }
 
   .col-menu {
-    width: 40%;
-    max-width: 40%;
+    width: 38%;
+    text-align: left;
     word-wrap: break-word;
   }
 
   .col-number {
-    width: 12%;
+    width: 16%;
     text-align: right;
     white-space: nowrap;
   }
@@ -134,79 +145,51 @@ export const notaHtml = (data: {
   .col-qty {
     width: 8%;
     text-align: center;
-    white-space: nowrap;
+  }
+
+  .harga-awal {
+    text-decoration: line-through;
+    font-size: 9px;
+    color: #555;
+  }
+
+  .harga-diskon {
+    font-weight: bold;
+    font-size: 10px;
   }
 
   .total-section {
-    margin-top: 8px;
-    padding-top: 5px;
+    margin-top: 6px;
+    padding-top: 4px;
     border-top: 2px solid #000;
   }
 
   .total-row {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin: 2px 0;
+    font-weight: bold;
   }
 
   .total-label {
-    font-size: 14px;
-    font-weight: bold;
+    font-size: 13px;
   }
 
   .total-value {
-    font-size: 16px;
-    font-weight: bold;
-    text-align: right;
+    font-size: 14px;
   }
 
   .footer {
-    margin-top: 10px;
-    padding-top: 5px;
+    margin-top: 8px;
+    padding-top: 4px;
     border-top: 1px dashed #000;
     text-align: center;
-    font-size: 10px;
+    font-size: 9px;
   }
 
-  .footer-text {
-    font-weight: bold;
-    margin: 3px 0;
-  }
-
-  /* Untuk memastikan tidak ada pemutusan garis yang aneh */
-  .no-wrap {
-    white-space: nowrap;
-  }
-
-  /* Style untuk diskon */
-  .diskon-cell {
-    color: #d32f2f;
-    font-weight: bold;
-  }
-
-  /* Responsif untuk thermal printer */
   @media print {
     body {
-      padding: 2px;
-      font-size: 11px;
-    }
-    
-    table {
+      padding: 4px;
       font-size: 10px;
-    }
-    
-    .stan-name {
-      font-size: 13px;
-    }
-    
-    .total-value {
-      font-size: 15px;
-    }
-    
-    /* Hindari pemutusan halaman */
-    .avoid-break {
-      page-break-inside: avoid;
     }
   }
 </style>
@@ -218,23 +201,23 @@ export const notaHtml = (data: {
   </div>
 
   <div class="info-row">
-    <div class="info-label">ID:</div>
-    <div class="info-value">#${data.orderId}</div>
+    <div>ID</div>
+    <div>#${data.orderId}</div>
   </div>
-  
+
   <div class="info-row">
-    <div class="info-label">Tanggal:</div>
-    <div class="info-value">${data.tanggal}</div>
+    <div>Tanggal</div>
+    <div>${data.tanggal}</div>
   </div>
-  
+
   <div class="info-row">
-    <div class="info-label">Jam:</div>
-    <div class="info-value">${data.jam}</div>
+    <div>Jam</div>
+    <div>${data.jam}</div>
   </div>
 
   <div class="separator">DETAIL PESANAN</div>
 
-  <table class="avoid-break">
+  <table>
     <thead>
       <tr>
         <th class="col-menu">Menu</th>
@@ -249,7 +232,7 @@ export const notaHtml = (data: {
     </tbody>
   </table>
 
-  <div class="total-section avoid-break">
+  <div class="total-section">
     <div class="total-row">
       <div class="total-label">TOTAL</div>
       <div class="total-value">${formatRp(total)}</div>
@@ -257,9 +240,9 @@ export const notaHtml = (data: {
   </div>
 
   <div class="footer">
-    <div class="footer-text">TERIMA KASIH</div>
+    <div><strong>TERIMA KASIH</strong></div>
     <div>Atas kunjungan Anda</div>
-    <div class="no-wrap">${new Date().getFullYear()} © ${data.namaStan}</div>
+    <div>${new Date().getFullYear()} © ${data.namaStan}</div>
   </div>
 </body>
 </html>

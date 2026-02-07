@@ -11,16 +11,18 @@ export const createDiskon = async (
     const userId = req.user?.id;
     const { namaDiskon, persenDiskon, tanggalAwal, tanggalAkhir } = req.body;
 
+    // Validasi autentikasi user
     if (!userId) {
       res.status(401).json({ message: "Unauthorized" });
       return;
     }
 
-    // Ambil STAN berdasarkan USER ID dari JWT
+    // Ambil data stan berdasarkan user login
     const stan = await prisma.stan.findUnique({
       where: { userId },
     });
 
+    // Hanya admin stan yang boleh akses
     if (!stan) {
       res.status(403).json({
         message: "Akses ditolak (bukan admin stan)",
@@ -28,19 +30,18 @@ export const createDiskon = async (
       return;
     }
 
-    // Validasi tanggal
+    // Validasi range tanggal diskon
     if (new Date(tanggalAwal) >= new Date(tanggalAkhir)) {
       res.status(400).json({
         message: "Tanggal akhir harus setelah tanggal awal",
       });
       return;
     }
-
-    // CREATE DISKON → stanId AMAN
+    // Create diskon dan bind ke stan terkait
     const diskon = await prisma.diskon.create({
       data: {
         namaDiskon,
-        persenDiskon: persenDiskon,
+        persenDiskon,
         tanggalAwal: new Date(tanggalAwal),
         tanggalAkhir: new Date(tanggalAkhir),
         stanId: stan.id,
@@ -64,16 +65,18 @@ export const getAllDiskon = async (
   try {
     const userId = req.user?.id;
 
+    // Pastikan user sudah login
     if (!userId) {
       res.status(401).json({ message: "Unauthorized" });
       return;
     }
 
-    // Ambil stan berdasarkan userId dari JWT
+    // Ambil stan berdasarkan user login
     const stan = await prisma.stan.findUnique({
       where: { userId },
     });
 
+    // Validasi role admin stan
     if (!stan) {
       res.status(403).json({
         message: "Akses ditolak (bukan admin stan)",
@@ -81,7 +84,7 @@ export const getAllDiskon = async (
       return;
     }
 
-    // Ambil semua diskon milik stan tersebut
+    // Ambil seluruh diskon milik stan
     const diskon = await prisma.diskon.findMany({
       where: {
         stanId: stan.id,
@@ -109,17 +112,19 @@ export const getDiskonById = async (
     const userId = req.user?.id;
     const diskonId = Number(req.params.id);
 
+    // Validasi autentikasi
     if (!userId) {
       res.status(401).json({ message: "Unauthorized" });
       return;
     }
 
+    // Validasi parameter ID
     if (isNaN(diskonId)) {
       res.status(400).json({ message: "ID diskon tidak valid" });
       return;
     }
 
-    // Ambil stan dari user JWT
+    // Ambil stan dari user login
     const stan = await prisma.stan.findUnique({
       where: { userId },
     });
@@ -131,7 +136,7 @@ export const getDiskonById = async (
       return;
     }
 
-    // Cari diskon berdasarkan id + stanId
+    // Ambil detail diskon + relasi menu
     const diskon = await prisma.diskon.findFirst({
       where: {
         id: diskonId,
@@ -153,6 +158,7 @@ export const getDiskonById = async (
       },
     });
 
+    // Diskon tidak ditemukan / bukan milik stan
     if (!diskon) {
       res.status(404).json({
         message: "Diskon tidak ditemukan atau bukan milik stan ini",
@@ -178,11 +184,13 @@ export const updateDiskon = async (
     const userId = req.user?.id;
     const diskonId = Number(req.params.id);
 
+    // Validasi user login
     if (!userId) {
       res.status(401).json({ message: "Unauthorized" });
       return;
     }
 
+    // Pastikan ID diskon valid
     if (isNaN(diskonId)) {
       res.status(400).json({ message: "ID diskon tidak valid" });
       return;
@@ -190,11 +198,12 @@ export const updateDiskon = async (
 
     const { namaDiskon, persenDiskon, tanggalAwal, tanggalAkhir } = req.body;
 
-    //  Ambil stan dari user JWT
+    // Ambil data stan berdasarkan user login
     const stan = await prisma.stan.findUnique({
       where: { userId },
     });
 
+    // Hanya admin stan yang boleh update diskon
     if (!stan) {
       res.status(403).json({
         message: "Akses ditolak (bukan admin stan)",
@@ -202,7 +211,7 @@ export const updateDiskon = async (
       return;
     }
 
-    // Pastikan diskon milik stan ini
+    // Pastikan diskon memang milik stan ini
     const findDiskon = await prisma.diskon.findFirst({
       where: {
         id: diskonId,
@@ -217,7 +226,7 @@ export const updateDiskon = async (
       return;
     }
 
-    // Validasi tanggal (jika dua-duanya dikirim)
+    // Validasi tanggal jika keduanya dikirim
     if (tanggalAwal && tanggalAkhir) {
       if (new Date(tanggalAwal) >= new Date(tanggalAkhir)) {
         res.status(400).json({
@@ -227,7 +236,7 @@ export const updateDiskon = async (
       }
     }
 
-    // Update diskon
+    // Update diskon (hanya field yang dikirim)
     const updatedDiskon = await prisma.diskon.update({
       where: { id: findDiskon.id },
       data: {
@@ -264,11 +273,13 @@ export const createMenuDiskon = async (
     const userId = req.user?.id;
     const { menuId, diskonId } = req.body;
 
+    // Validasi user login
     if (!userId) {
       res.status(401).json({ message: "Unauthorized" });
       return;
     }
 
+    // menuId dan diskonId wajib ada
     if (!menuId || !diskonId) {
       res.status(400).json({
         message: "menuId dan diskonId wajib diisi",
@@ -276,11 +287,12 @@ export const createMenuDiskon = async (
       return;
     }
 
-    // 🔎 Ambil stan dari user JWT
+    // Ambil data stan berdasarkan user login
     const stan = await prisma.stan.findUnique({
       where: { userId },
     });
 
+    // Hanya admin stan yang boleh menambahkan menu diskon
     if (!stan) {
       res.status(403).json({
         message: "Akses ditolak (bukan admin stan)",
@@ -288,7 +300,7 @@ export const createMenuDiskon = async (
       return;
     }
 
-    // 🔎 Ambil menu & pastikan milik stan ini
+    // Ambil menu dan pastikan milik stan ini
     const menu = await prisma.menu.findFirst({
       where: {
         id: Number(menuId),
@@ -303,7 +315,7 @@ export const createMenuDiskon = async (
       return;
     }
 
-    //  Ambil diskon & pastikan milik stan ini
+    // Ambil diskon dan pastikan milik stan ini
     const diskon = await prisma.diskon.findFirst({
       where: {
         id: Number(diskonId),
